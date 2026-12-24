@@ -12,7 +12,7 @@
 
 rustPlatform.buildRustPackage {
   pname = "nido";
-  version = "0.1.0";
+  version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
   src = lib.cleanSourceWith {
     src = ./.;
     filter = path: type:

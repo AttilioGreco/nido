@@ -105,11 +105,11 @@ impl eframe::App for Launcher {
         if ctx.input(|i| i.key_pressed(Key::ArrowUp)) {
             self.selected = self.selected.saturating_sub(1);
         }
-        if ctx.input(|i| i.key_pressed(Key::Enter)) {
-            if let Some((index, _)) = rows.get(self.selected) {
-                self.finish(Some(*index), &ctx);
-                return;
-            }
+        if ctx.input(|i| i.key_pressed(Key::Enter))
+            && let Some((index, _)) = rows.get(self.selected)
+        {
+            self.finish(Some(*index), &ctx);
+            return;
         }
 
         let visuals = ctx.style_of(egui::Theme::Dark).visuals.clone();
@@ -335,26 +335,6 @@ fn fuzzy_score(query: &str, text: &str) -> Option<i32> {
     Some(score - text.len().min(i32::MAX as usize) as i32 / 20)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::fuzzy_score;
-
-    #[test]
-    fn fuzzy_search_matches_subsequences_and_prefers_adjacent_letters() {
-        assert!(fuzzy_score("nix", "nixOS").is_some());
-        assert!(fuzzy_score("nxs", "nixOS").is_some());
-        assert!(fuzzy_score("xyz", "nixOS").is_none());
-        assert!(
-            fuzzy_score("nix", "nixOS").unwrap() > fuzzy_score("nix", "network index x").unwrap()
-        );
-    }
-
-    #[test]
-    fn empty_query_matches_everything() {
-        assert_eq!(fuzzy_score("", "anything"), Some(0));
-    }
-}
-
 fn placeholder(ui: &egui::Ui, rect: egui::Rect, text: &str) {
     ui.painter()
         .rect_filled(rect, 7.0, Color32::from_rgb(20, 23, 29));
@@ -414,5 +394,25 @@ fn paint_layout(ui: &egui::Ui, layout: &crate::projects::Layout, rect: egui::Rec
             paint_layout(ui, first, a, depth + 1);
             paint_layout(ui, second, b, depth + 1);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fuzzy_score;
+
+    #[test]
+    fn fuzzy_search_matches_subsequences_and_prefers_adjacent_letters() {
+        assert!(fuzzy_score("nix", "nixOS").is_some());
+        assert!(fuzzy_score("nxs", "nixOS").is_some());
+        assert!(fuzzy_score("xyz", "nixOS").is_none());
+        assert!(
+            fuzzy_score("nix", "nixOS").unwrap() > fuzzy_score("nix", "network index x").unwrap()
+        );
+    }
+
+    #[test]
+    fn empty_query_matches_everything() {
+        assert_eq!(fuzzy_score("", "anything"), Some(0));
     }
 }

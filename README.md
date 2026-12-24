@@ -5,11 +5,11 @@ Launcher Rust ed egui per MangoWM. Richiede Linux x86_64 e una sessione MangoWM.
 ## Pacchetto precompilato
 
 ```sh
-nix run github:AttilioGreco/nido/v0.1.0#nido-bin -- apps
-nix build github:AttilioGreco/nido/v0.1.0#nido-bin
+nix run github:AttilioGreco/nido#nido-bin -- apps
+nix build github:AttilioGreco/nido#nido-bin
 ```
 
-Per Home Manager aggiungere `inputs.nido.packages.${pkgs.stdenv.hostPlatform.system}.nido-bin` a `home.packages` dopo aver dichiarato l'input flake `github:AttilioGreco/nido/v0.1.0`. Il pacchetto di default compila dai sorgenti. Il tarball Linux x86_64 richiede glibc 2.43 o successiva, libgcc, Wayland, xkbcommon e OpenGL. Il pacchetto Nix include le dipendenze runtime.
+Per Home Manager aggiungere `inputs.nido.packages.${pkgs.stdenv.hostPlatform.system}.nido-bin` a `home.packages` dopo aver dichiarato l'input flake `github:AttilioGreco/nido`. Il pacchetto di default compila dai sorgenti. Il tarball Linux x86_64 richiede glibc 2.43 o successiva, libgcc, Wayland, xkbcommon e OpenGL. Il pacchetto Nix include le dipendenze runtime.
 
 ## Sviluppo
 
@@ -26,7 +26,7 @@ Il test di sessione usa un socket temporaneo e simula mmsg e Alacritty.
 
 ```sh
 mkdir -p ~/.local/share
-nix build . --out-link ~/.local/share/nido
+nix build .#nido-bin --out-link ~/.local/share/nido
 ~/.local/share/nido/bin/nido apps
 ```
 
@@ -52,3 +52,20 @@ Usare il percorso completo del binario se assente dal PATH. La ricerca parte da 
 - I tag 1–5 vengono cercati su HDMI-A-1 o sul primo monitor disponibile. Gli split seguono l'ordine dell'albero. I rapporti sono usati solo in anteprima.
 - Il rilevamento tramite PID è adatto a terminali separati. Applicazioni che riusano un processo o richiedono oltre tre secondi possono lasciare un avvio parziale.
 - Il listener Eww controlla ogni secondo la finestra focalizzata. Dopo il riavvio del servizio le associazioni vanno perse.
+
+## Release
+
+Da `main` pulito, con il remoto `origin` configurato per il push, eseguire `nix develop`. La shell include `just` e `cargo-release`.
+
+| Comando | Risultato |
+|---|---|
+| `just version` | Versione di Cargo.toml |
+| `nido --version` o `nido -V` | Versione compilata nel binario |
+| `just check` | Formattazione, Clippy, test, build e sessione simulata |
+| `just release-check` | Simulazione della prossima patch |
+| `just release` | Prossima patch, con conferma |
+| `just release minor` o `just release 0.2.0` | Incremento minor o versione esplicita |
+
+Aggiungere le note sotto `## Unreleased` in CHANGELOG.md e committarle prima della release. Usare versioni stabili X.Y.Z. Cargo-release aggiorna manifest, lock e changelog, esegue i controlli e invia il commit di release su main. La pubblicazione su crates.io è disabilitata.
+
+Il workflow Release prepara il tarball x86_64 e SHA256SUMS, aggiorna package-bin.nix, prova il binario installato e invia insieme il commit Nix e il tag. GitHub Actions deve avere accesso in scrittura a main e ai tag. Attendere la fine del workflow e usare `git pull --ff-only --tags` prima della release successiva. Se la build si interrompe prima del tag, si può rilanciare Release da Actions su main dopo la correzione.

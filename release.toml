@@ -1,0 +1,10 @@
+allow-branch = ["main"]
+publish = false
+# La CI crea il tag dopo aver fissato l'hash del tarball Nix.
+tag = false
+push = true
+pre-release-commit-message = "chore: release v{{version}}"
+pre-release-hook = ["just", "check"]
+pre-release-replacements = [
+  { file = "CHANGELOG.md", search = "(?m)^## Unreleased$", replace = "## Unreleased\n\n## {{version}} - {{date}}", exactly = 1 },
+]

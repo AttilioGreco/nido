@@ -13,6 +13,10 @@ pub struct Item {
 fn run() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("--version" | "-V") => println!("nido {}", env!("CARGO_PKG_VERSION")),
+        Some("--help" | "-h") => println!(
+            "nido apps | projects | list | allow [DIR] | open [DIR] | daemon | watch --json | --version"
+        ),
         Some("apps") => {
             let apps = apps::discover();
             let items = apps
