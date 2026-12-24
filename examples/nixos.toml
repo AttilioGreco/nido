@@ -1,0 +1,13 @@
+[project]
+name = "nixOS"
+
+[windows]
+editor = { argv = ["nvim", "."], terminal = true }
+codex = { argv = ["codex"], terminal = true }
+shell = { terminal = true }
+
+[layout]
+axis = "x"
+ratio = 0.6
+first = "editor"
+second = { axis = "y", ratio = 0.5, first = "codex", second = "shell" }
